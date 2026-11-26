@@ -294,3 +294,14 @@ h1, h2, h3, p, figure { margin: 0; }
 .field-error button { padding: 0; border: 0; background: none; font: inherit; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .field input[aria-invalid="true"] { border-color: #d93025; background: #fff6f5; }
 .field input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px rgba(217,48,37,0.2); }
+
+/* ---------- hero offer perks (matches the 653 AED ad) ---------- */
+.hero-card img { object-position: center 28%; }
+.perks { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 460px; }
+.perks li { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 84px; padding: 10px 8px; border-radius: 16px; text-align: center; }
+.perks li:nth-child(1) { background: #f1a800; color: var(--navy); }
+.perks li:nth-child(2) { background: var(--ice); color: var(--navy); }
+.perks li:nth-child(3) { background: var(--navy); color: #fff; }
+.perks b { font-weight: 800; font-size: 26px; line-height: 1; }
+.perks span { font-size: 13px; font-weight: 600; line-height: 1.2; }
+.perks-tc { margin-top: 8px; font-size: 12px; color: rgba(255,255,255,0.75); }
