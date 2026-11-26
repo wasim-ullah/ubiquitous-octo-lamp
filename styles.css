@@ -305,3 +305,5 @@ h1, h2, h3, p, figure { margin: 0; }
 .perks b { font-weight: 800; font-size: 26px; line-height: 1; }
 .perks span { font-size: 13px; font-weight: 600; line-height: 1.2; }
 .perks-tc { margin-top: 8px; font-size: 12px; color: rgba(255,255,255,0.75); }
+.footer-card--portrait { aspect-ratio: 4 / 5; width: min(100%, 420px); justify-self: center; }
+.footer-card--portrait img { object-position: center 25%; }
