@@ -2,23 +2,58 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/", "destination": "https://www.buyanyinsurance.ae/", "permanent": false },
-    { "source": "/index", "destination": "/car-insurance", "permanent": true }
+    {
+      "source": "/",
+      "destination": "https://www.buyanyinsurance.ae/",
+      "permanent": false
+    },
+    {
+      "source": "/index",
+      "destination": "/car-insurance",
+      "permanent": true
+    }
   ],
   "rewrites": [
-    { "source": "/car-insurance", "destination": "/" }
+    {
+      "source": "/car-insurance",
+      "destination": "/"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
       ]
     },
     {
       "source": "/(styles.css|lux.css|script.js|validate.js)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/benefit-check",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ]
 }

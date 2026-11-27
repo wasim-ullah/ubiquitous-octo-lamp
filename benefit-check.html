@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>BAI Benefit Check</title>
+<link rel="icon" type="image/png" href="/brand/favicon.png">
+<style>
+@font-face{font-family:"Reddit Sans";src:url("/fonts/RedditSans-Regular.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Reddit Sans";src:url("/fonts/RedditSans-Medium.woff") format("woff");font-weight:500;font-display:swap}
+@font-face{font-family:"Reddit Sans";src:url("/fonts/RedditSans-SemiBold.woff") format("woff");font-weight:600;font-display:swap}
+@font-face{font-family:"Reddit Sans";src:url("/fonts/RedditSans-Bold.woff") format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Reddit Sans";src:url("/fonts/RedditSans-ExtraBold.woff") format("woff");font-weight:800;font-display:swap}
+
+/* Layout: sticky progress band, then benefit rows grouped by category; each row = what competitors claim + our decision. BAI palette. */
+:root{
+  --bg:#f5f7fc; --surface:#fff; --fg:#0b0b3a; --muted:#5a6480; --line:#dce2ef; --soft:#eef3fb;
+  --navy:#000065; --blue:#2d6bff; --orange:#ff3a00; --yel:#f1a800;
+  --s-have:#0f8a4b; --s-have-bg:#e2f4e9;
+  --s-can:#2d6bff; --s-can-bg:#e6eeff;
+  --s-cond:#9a6a00; --s-cond-bg:#fff2d2;
+  --s-no:#c2321b; --s-no-bg:#fde7e2;
+  --s-check:#6b4bb8; --s-check-bg:#efe8fb;
+  --font:"Reddit Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#05052a; --surface:#0d0d3d; --fg:#eef2ff; --muted:#a6b0cf; --line:#25255c; --soft:#141450;
+  --navy:#c8ddf2; --blue:#7aa2ff; --orange:#ff6a3d; --yel:#f5be3a;
+  --s-have:#5fd394; --s-have-bg:#0f3a26; --s-can:#8fb1ff; --s-can-bg:#17245a;
+  --s-cond:#f5c76a; --s-cond-bg:#3a2c08; --s-no:#ff8a73; --s-no-bg:#40160f;
+  --s-check:#c3a8ff; --s-check-bg:#2a1d52; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#05052a; --surface:#0d0d3d; --fg:#eef2ff; --muted:#a6b0cf; --line:#25255c; --soft:#141450;
+  --navy:#c8ddf2; --blue:#7aa2ff; --orange:#ff6a3d; --yel:#f5be3a;
+  --s-have:#5fd394; --s-have-bg:#0f3a26; --s-can:#8fb1ff; --s-can-bg:#17245a;
+  --s-cond:#f5c76a; --s-cond-bg:#3a2c08; --s-no:#ff8a73; --s-no-bg:#40160f;
+  --s-check:#c3a8ff; --s-check-bg:#2a1d52; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--font)}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.intro{padding-block:28px 8px}
+.eyebrow{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
+h1{font:800 clamp(28px,4.4vw,42px)/1.05 var(--font);letter-spacing:-.02em;margin:8px 0 10px;text-wrap:balance}
+.intro p{margin:0;max-width:66ch;color:var(--muted)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.band{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
+.prog{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.bar{flex:1 1 260px;height:10px;border-radius:99px;background:var(--soft);display:flex;overflow:hidden;min-width:0}
+.bar span{height:100%}
+.prog .lbl{font:700 14px var(--font)}
+.prog .lbl small{font:500 13px var(--font);color:var(--muted);margin-left:4px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.fbtn{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:99px;padding:5px 11px;font:600 13px var(--font);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.fbtn[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.fbtn .n{font:600 12px var(--mono);opacity:.75}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.tools{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;background:var(--navy);color:var(--bg);border-radius:8px;padding:7px 13px;font:700 13px var(--font);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.note{margin-top:8px;font-size:13px;color:var(--muted)}
+.note.warn{color:var(--s-cond)}
+main{padding-block:10px 50px}
+h2{font:800 20px/1.2 var(--font);margin:26px 0 10px;display:flex;gap:10px;align-items:baseline}
+h2 small{font:600 12px var(--mono);color:var(--muted)}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:10px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);margin-bottom:10px;border-left-width:4px}
+@media (max-width:760px){.item{grid-template-columns:1fr}}
+.item h3{font:700 16px/1.3 var(--font);margin:0 0 4px}
+.claim{font-size:13.5px;color:var(--muted);margin:0 0 8px}
+.who{display:flex;flex-wrap:wrap;gap:5px}
+.who span{font:600 12px var(--font);padding:2px 8px;border-radius:6px;background:var(--soft);color:var(--fg)}
+.who span.ours{background:var(--orange);color:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:6px 9px;font:600 12.5px var(--font);cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed="true"]{border-color:transparent}
+.seg button:disabled{cursor:default;opacity:.6}
+.seg button:disabled[aria-pressed="true"]{opacity:1}
+textarea{width:100%;min-height:42px;resize:vertical;font:14px/1.4 var(--font);padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.meta{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.meta img{width:18px;height:18px;border-radius:50%}
+.saved{color:var(--s-have);font-weight:600}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.saved{transition:opacity .4s}}
+
+.whoami{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.whoami label{font:600 13px var(--font)}
+.whoami input{font:14px var(--font);padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);width:min(240px,100%)}
+
+</style>
+</head><body>
+
+
+<header class="intro wrap">
+  <div class="eyebrow">Competitor benefits · decision board</div>
+  <h1>Which competitor benefits can BuyAnyInsurance offer?</h1>
+  <p>45 benefits from competitor ads seen on Meta and Google (scan of 27 Nov 2026). For each one, pick our answer and add the detail the landing page would need, such as the exact price, partner or condition. Answers save automatically and everyone with this link sees them.</p>
+  <div class="whoami"><label for="myname">Your name</label><input id="myname" type="text" maxlength="80" placeholder="So the team knows who answered" autocomplete="name"></div>
+</header>
+
+<div class="band"><div class="wrap">
+  <div class="prog">
+    <span class="lbl" id="progLbl">0 of 45 decided</span>
+    <div class="bar" id="bar" aria-hidden="true"></div>
+  </div>
+  <div class="filters" id="filters" role="group" aria-label="Filter by answer"></div>
+  <div class="note" id="note">Loading the team's answers…</div>
+</div></div>
+
+<main class="wrap" id="list"></main>
+
+
+<script>
+
+const STATUSES=[
+  {k:'have',label:'We already offer',c:'--s-have'},
+  {k:'can',label:'We can offer',c:'--s-can'},
+  {k:'cond',label:'With conditions',c:'--s-cond'},
+  {k:'no',label:"We can't offer",c:'--s-no'},
+  {k:'check',label:'Need to check',c:'--s-check'}
+];
+const SMAP=Object.fromEntries(STATUSES.map(s=>[s.k,s]));
+// category, id, benefit, example claims, who offers ("BAI ads" marks what our current ads already say)
+const B=[
+['Price and savings','price-anchor','Starting price in the ad','Shory "from AED 551", Policybazaar "from AED 600/630", Lookinsure "from AED 600", Gargash TPL AED 599',['Shory','Policybazaar','Lookinsure','Gargash','BAI ads: from 653']],
+['Price and savings','monthly','Monthly price framing','"Car insurance from AED 630, only AED 52/month"',['Policybazaar']],
+['Price and savings','daily','Daily price framing','"Premium from AED 2/day", "Just AED 4/day"',['Policybazaar','Gargash']],
+['Price and savings','safe-driver','Safe driver discount','"Up to 30% safe driver discount"; Lookinsure "20% off for safe drivers"',['Policybazaar','Lookinsure','BAI ads']],
+['Price and savings','save-pct','"Save up to X%" claim','Shory 30%, InsuranceMarket 40%, Zukran 40%, Lookinsure 70%',['Shory','InsuranceMarket','Lookinsure','Zukran','BAI luxury ads: 30%']],
+['Price and savings','price-guarantee','Lowest price or best price guaranteed','"Lowest premium guaranteed", "Best price guaranteed"',['Policybazaar','InsuranceMarket','Gargash']],
+['Price and savings','no-admin','No admin fee','"No admin fee + no claim discount"',['Policybazaar']],
+['Price and savings','ncd','No-claim discount carried over','"No claim discount" in search ads',['Policybazaar']],
+['Price and savings','cashback','Cashback on purchase','GIG "up to 25% cashback"; broker "AED 30-50 cashback on every policy"',['GIG Gulf','Best Insurance Provider']],
+['Price and savings','online-discount','Discount for buying online','"Apply online, 10% off"',['GIG Gulf']],
+['Free perks','car-wash','Free car washes','"12 free car washes"; Tesla owners "up to 17 free washes"',['Policybazaar','BAI ads']],
+['Free perks','service-discount','Discount on car servicing','Policybazaar "30% off car servicing"; GIG "50% off service"',['Policybazaar','GIG Gulf']],
+['Free perks','repair-discount','Discount on repairs','"15% off car repairs"',['Policybazaar']],
+['Free perks','vip-rta','VIP RTA test lane access','Seen only in our own ads during the scan',['BAI ads']],
+['Free perks','registration','Free car registration handled for you','"Free car registration"',['GIG Gulf']],
+['Free perks','airport','Free airport pickup','"Free airport pickup"',['GIG Gulf']],
+['Free perks','inspection','Free car inspection','"Free car inspection"',['GIG Gulf']],
+['Free perks','services-value','Total value of free services','"Over AED 850 / 1,500 / 3,450 worth of services"',['GIG Gulf']],
+['Free perks','gift-card','Gift card with the policy','"Noon gift card worth up to AED 400"',['Lookinsure']],
+['Free perks','add-on','Free home or travel add-on','"Motor insurance plus an exclusive home or travel add-on"',['Unitrust']],
+['Free perks','prize-draw','Prize draw or giveaway','Mercedes, AED 100k cash, gold; Black Friday 75% back as credits',['Shory']],
+['Speed and ease','plate-only','Quote with just the plate number','"All you need is your plate number"',['Shory','Policybazaar','eSanad']],
+['Speed and ease','speed','Time promise for quote or policy','Shory 90 seconds, Policybazaar 30 seconds, InsuranceMarket 8 seconds, GIG 1 minute',['Shory','Policybazaar','InsuranceMarket','GIG Gulf']],
+['Speed and ease','no-docs','No document uploads','"No document uploads needed", "No Mulkiya copies"',['Shory','GIG Gulf','eSanad']],
+['Speed and ease','uae-pass','Buy with UAE PASS','"Buy with UAE PASS in 1 min"',['GIG Gulf']],
+['Speed and ease','instant-policy','Instant policy issuance','"Policy issued instantly", "Same-day e-policy"',['Shory','Policybazaar','Insurina']],
+['Speed and ease','gov-link','Policy linked to government systems automatically','"Policy instantly integrated with government systems"',['Shory']],
+['Speed and ease','whatsapp','Quote and buy on WhatsApp','Click-to-WhatsApp ads with a price list',['CoverDesk','QuickDrive','Many brokers']],
+['Speed and ease','fast-reply','Guaranteed reply time from an advisor','"We reply within 2 business hours"',['Insurina']],
+['Payment','bnpl','Pay later with Tabby or Tamara','"Insure now, pay later", "Car insurance in 4 payments"',['Lookinsure','Policybazaar','GIG Gulf','CoverDesk','BAI ads: flexible payments']],
+['Payment','card-0','0% instalments on bank credit cards','"0% instalments using your Rakbank card"',['Protego']],
+['Cover and claims','roadside','24/7 roadside assistance','"Free roadside assistance", "24-hour roadside"',['Policybazaar','ADNIC','Sukoon','Insurina']],
+['Cover and claims','replacement','Replacement car','"Replacement vehicle when you need it most"',['ADNIC','Sukoon','BAI luxury page']],
+['Cover and claims','agency','Agency repair','"Agency repair up to 2 years"',['Insurina','Insurancepolicy.ae','BAI luxury page']],
+['Cover and claims','pa-cover','Driver and passenger accident cover','"Free driver & passenger cover", "personal accident cover"',['Policybazaar']],
+['Cover and claims','claims-247','24/7 claims support','"24/7 claims support for your car insurance policy"',['Shory','Policybazaar']],
+['Cover and claims','oman-offroad','Oman and off-road cover','"Off-road and Oman extension", "GCC cover"',['Sukoon','Insurina']],
+['Cover and claims','excess-waiver','Excess waiver or cashback on first claim','"Excess waiver up to AED 1,000 on first claim", "up to AED 1,000 cashback on first accident"',['Policybazaar']],
+['Cover and claims','cashless','Cashless garage network','"Cashless car insurance garage list"',['Policybazaar']],
+['Car types','ev','Electric car and Tesla cover','Repairs at Tesla or EVS workshops, battery boost in 60 min, charger install discount',['Policybazaar','Shory','eSanad']],
+['Car types','chinese','Chinese car brands','"50+ models from BYD, Xpeng, Li Auto, AVATR, Denza"; named insurers',['Shory','Policybazaar']],
+['Car types','suv-lux','SUV and luxury car pricing','"SUV from AED 1,599", "trusted by luxury car owners"',['Gargash','BAI luxury page']],
+['Trust','reviews','Review count in the ad','"20,000+ Google reviews, 4.9/5", "73,241 4.5-star reviews", "43K+ Google reviews"',['InsuranceMarket','GIG Gulf','Policybazaar']],
+['Trust','customers','Customer or policy totals','"Trusted by 2M+ customers, 1M+ policies sold"',['Policybazaar']],
+['Trust','insurer-count','Number of insurers compared','"Plans from 20+ insurers", "Quotes from 20+ insurers"',['Policybazaar','Shory']],
+['Trust','advisor','Dedicated advisor or account manager','"Dedicated account managers", "expert advice"',['InsuranceMarket','Policybazaar']]
+].map(r=>({cat:r[0],id:r[1],name:r[2],claim:r[3],who:r[4]}));
+const CATS=[...new Set(B.map(b=>b.cat))];
+const answers={}; // id -> {status, detail, by, at}
+let filter='all', canWrite=true, loaded=false;
+const $=id=>document.getElementById(id);
+
+function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v);}kids.forEach(k=>k&&e.appendChild(k));return e;}
+function counts(){const c={none:0};STATUSES.forEach(s=>c[s.k]=0);B.forEach(b=>{const s=answers[b.id]&&answers[b.id].status;c[s&&SMAP[s]?s:'none']++;});return c;}
+function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+
+function renderBand(){const c=counts();const decided=B.length-c.none;
+  $('progLbl').textContent='';$('progLbl').append(decided+' of '+B.length+' decided',el('small',{text:c.check?c.check+' need checking':''}));
+  const bar=$('bar');bar.innerHTML='';STATUSES.forEach(s=>{if(c[s.k])bar.appendChild(el('span',{style:'width:'+(c[s.k]/B.length*100)+'%;background:var('+s.c+')'}));});
+  const f=$('filters');f.innerHTML='';
+  const opts=[{k:'all',label:'All',n:B.length},{k:'none',label:'Not answered',n:c.none},...STATUSES.map(s=>({k:s.k,label:s.label,n:c[s.k],c:s.c}))];
+  opts.forEach(o=>{const b=el('button',{class:'fbtn',type:'button','aria-pressed':String(filter===o.k),onclick:()=>{filter=o.k;render();}});
+    if(o.c)b.appendChild(el('span',{class:'dot',style:'background:var('+o.c+')'}));b.append(o.label,' ');b.appendChild(el('span',{class:'n',text:String(o.n)}));f.appendChild(b);});
+  const tools=el('div',{class:'tools'},el('button',{class:'btn',type:'button',text:'Copy summary',onclick:copySummary}));f.appendChild(tools);}
+
+async function render(){renderBand();const list=$('list');list.innerHTML='';
+  const ps={};
+  let shown=0;
+  CATS.forEach(cat=>{const items=B.filter(b=>b.cat===cat&&(filter==='all'||(filter==='none'?!(answers[b.id]&&SMAP[answers[b.id].status]):answers[b.id]&&answers[b.id].status===filter)));
+    if(!items.length)return;shown+=items.length;
+    list.appendChild(el('h2',null,document.createTextNode(cat),el('small',{text:items.length+' benefits'})));
+    items.forEach(b=>list.appendChild(row(b,ps)));});
+  if(!shown)list.appendChild(el('div',{class:'empty',text:'No benefits match this filter yet.'}));}
+
+function row(b,ps){const a=answers[b.id]||{};const st=SMAP[a.status];
+  const card=el('article',{class:'item',style:'border-left-color:'+(st?'var('+st.c+')':'var(--line)')});
+  const left=el('div');left.appendChild(el('h3',{text:b.name}));left.appendChild(el('p',{class:'claim',text:b.claim}));
+  const who=el('div',{class:'who'});b.who.forEach(w=>who.appendChild(el('span',{class:w.startsWith('BAI')?'ours':'',text:w})));left.appendChild(who);
+  const right=el('div',{style:'display:grid;gap:8px;min-width:0'});
+  const seg=el('div',{class:'seg',role:'group','aria-label':'Our answer for '+b.name});
+  STATUSES.forEach(s=>{const on=a.status===s.k;const btn=el('button',{type:'button','aria-pressed':String(on),text:s.label,onclick:()=>save(b.id,{status:on?null:s.k})});
+    if(on)btn.style.cssText='background:var('+s.c+'-bg);color:var('+s.c+');border-color:var('+s.c+')';
+    if(!canWrite||!loaded)btn.disabled=true;seg.appendChild(btn);});
+  right.appendChild(seg);
+  const ta=el('textarea',{id:'d-'+b.id,placeholder:'Detail for the landing page: our price, partner, limits…','aria-label':'Detail for '+b.name});ta.value=a.detail||'';
+  if(!canWrite||!loaded)ta.readOnly=true;
+  let t=null;const flush=()=>{clearTimeout(t);const v=ta.value.trim();if(v!==(answers[b.id]&&answers[b.id].detail||''))save(b.id,{detail:v});};
+  ta.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(flush,900);});ta.addEventListener('blur',flush);
+  right.appendChild(ta);
+  const meta=el('div',{class:'meta'});
+  if(a.at&&(a.status||a.detail)){meta.append((a.by||'Someone')+' · '+new Date(a.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}));}
+  else meta.append('Not answered yet');
+  right.appendChild(meta);
+  card.append(left,right);return card;}
+
+
+const SB='https://dkxeoywvhceajlkjedet.supabase.co/rest/v1/benefit_decisions';
+const KEY='sb_publishable_CY5DWDPtvki0WKaIY1e8sg_OybR56l-';
+const H={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'};
+const nameIn=document.getElementById('myname');
+try{nameIn.value=localStorage.getItem('bai_bc_name')||'';}catch(e){}
+nameIn.addEventListener('input',()=>{try{localStorage.setItem('bai_bc_name',nameIn.value.trim());}catch(e){}});
+const editing=new Set();
+let pending=Promise.resolve();
+function save(id,patch){if(!loaded)return;
+  const cur=Object.assign({},answers[id]||{});
+  const next={status:cur.status||null,detail:cur.detail||'',...patch,by:(nameIn.value.trim()||'Someone').slice(0,80),at:new Date().toISOString()};
+  answers[id]=next;render();editing.add(id);
+  pending=pending.then(()=>fetch(SB+'?on_conflict=benefit_id',{method:'POST',headers:{...H,'Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({benefit_id:id,status:next.status,detail:next.detail.slice(0,2000),updated_by:next.by})})
+    .then(r=>{if(!r.ok)throw new Error(r.status);setNote('Saved. Everyone with this link sees it.');})
+    .catch(()=>setNote('That change did not save. Check your connection and try again.',true))
+    .finally(()=>editing.delete(id)));}
+function setNote(t,warn){const n=$('note');n.textContent=t;n.className='note'+(warn?' warn':'');}
+
+async function copySummary(){const lines=['BAI benefit decisions ('+new Date().toLocaleDateString('en-GB')+')',''];
+  STATUSES.forEach(s=>{const items=B.filter(b=>answers[b.id]&&answers[b.id].status===s.k);if(!items.length)return;lines.push(s.label.toUpperCase());items.forEach(b=>lines.push('- '+b.name+(answers[b.id].detail?': '+answers[b.id].detail:'')));lines.push('');});
+  const und=B.filter(b=>!(answers[b.id]&&SMAP[answers[b.id].status]));if(und.length)lines.push('NOT ANSWERED: '+und.map(b=>b.name).join(', '));
+  const txt=lines.join('\n');
+  try{await navigator.clipboard.writeText(txt);setNote('Summary copied. Paste it into the landing page brief.');}
+  catch(e){const ta=el('textarea',{readonly:'',style:'min-height:180px;margin-top:8px'});ta.value=txt;$('note').textContent='Copy the summary below:';$('note').appendChild(ta);ta.select();}}
+
+let lastSig='';
+async function load(){
+  try{const r=await fetch(SB+'?select=benefit_id,status,detail,updated_by,updated_at',{headers:H,cache:'no-store'});if(!r.ok)throw new Error(r.status);
+    const rows=await r.json();const sig=JSON.stringify(rows);const first=!loaded;loaded=true;
+    if(sig===lastSig&&!first)return;lastSig=sig;
+    rows.forEach(v=>{if(editing.has(v.benefit_id)||!B.some(b=>b.id===v.benefit_id))return;answers[v.benefit_id]={status:SMAP[v.status]?v.status:null,detail:typeof v.detail==='string'?v.detail:'',by:typeof v.updated_by==='string'?v.updated_by:'',at:v.updated_at};});
+    const active=document.activeElement;if(active&&active.tagName==='TEXTAREA'&&!first)return; // don't re-render under someone typing
+    await render();
+    if(first)setNote('Pick an answer for each benefit. Changes save automatically and update for everyone within a few seconds.');
+  }catch(e){setNote(loaded?'Lost connection. Showing the last answers loaded; retrying…':'Could not load the answers yet. Retrying…',true);}
+}
+render();load();setInterval(()=>{if(!document.hidden)load();},8000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
+
+</script>
+</body></html>
