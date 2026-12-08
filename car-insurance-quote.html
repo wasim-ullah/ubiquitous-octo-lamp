@@ -41,10 +41,28 @@ h1{margin:0;font-weight:800;font-size:clamp(34px,7vw,64px);line-height:.98;lette
 h1 b{color:var(--yel);font-weight:800}
 .sub{margin:0;color:#e3ecfb;max-width:36ch;font-size:clamp(15px,1.4vw,18px)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0;padding:0;list-style:none}
-.chips li{background:rgba(255,255,255,.12);border:1px solid rgba(200,221,242,.35);border-radius:999px;padding:6px 12px;font-weight:600;font-size:13.5px}
-.chips li::before{content:"✓ ";color:var(--yel)}
+.chips li{background:rgba(255,255,255,.12);border:1px solid rgba(200,221,242,.35);border-radius:999px;padding:6px 12px;font-weight:600;font-size:13.5px;white-space:nowrap;
+  opacity:0;transform:translateY(12px) scale(.94);animation:chipIn .55s cubic-bezier(.2,.9,.25,1.25) forwards;animation-delay:calc(.3s + var(--i,0)*.13s);
+  transition:background-color .45s,border-color .45s,color .45s,box-shadow .45s,transform .45s cubic-bezier(.2,.9,.25,1.25)}
+.chips li::before{content:"✓ ";color:var(--yel);transition:color .45s}
+@keyframes chipIn{to{opacity:1;transform:none}}
+/* Spotlight: one benefit at a time turns brand yellow */
+.chips li.lit{background:var(--yel);border-color:var(--yel);color:var(--navy);box-shadow:0 8px 22px -8px rgba(241,168,0,.75);transform:translateY(-2px) scale(1.04)}
+.chips li.lit::before{color:var(--navy)}
+.dots{display:none}
 .tc{font-size:12px;color:#b9c8e6;margin:0}
-@media(max-width:959px){.brand{gap:10px;padding-bottom:26px}.sub{display:none}.chips li:nth-child(3),.chips li:nth-child(4){display:none}.kicker{margin-top:18px}h1{font-size:clamp(32px,9vw,44px)}}
+@media(max-width:959px){.brand{gap:10px;padding-bottom:26px}.sub{display:none}.kicker{margin-top:18px}h1{font-size:clamp(32px,9vw,44px)}
+  /* Phone: one benefit at a time, sliding up like a ticker, so all five fit in one line */
+  .chips.js{display:block;position:relative;height:36px;overflow:hidden;margin-top:6px}
+  .chips.js li{position:absolute;left:0;top:2px;font-size:14.5px;padding:7px 14px;animation:none;opacity:0;transform:translateY(110%);
+    transition:transform .55s cubic-bezier(.2,.9,.25,1.1),opacity .4s,background-color .45s,color .45s}
+  .chips.js li.lit{opacity:1;transform:none;box-shadow:none}
+  .chips.js li.out{opacity:0;transform:translateY(-110%)}
+  .dots{display:flex;gap:5px;margin:2px 0 0}
+  .dots i{width:6px;height:6px;border-radius:9px;background:rgba(200,221,242,.35);transition:width .4s,background-color .4s}
+  .dots i.on{width:18px;background:var(--yel)}}
+@media(prefers-reduced-motion:reduce){.chips li{animation:none;opacity:1;transform:none;transition:none}
+  .chips.js{display:flex;height:auto}.chips.js li{position:static;opacity:1;transform:none}.dots{display:none!important}}
 .panel{background:var(--bg);padding:22px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 22px) max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;justify-content:center;border-radius:22px 22px 0 0;margin-top:-14px;position:relative;z-index:2}
 @media(min-width:960px){.panel{border-radius:0;margin:0;padding:40px}}
 .card{width:min(100%,440px);background:#fff;border-radius:20px;box-shadow:0 30px 60px -30px rgba(0,0,60,.35);padding:22px 20px 18px}
@@ -155,6 +173,32 @@ input[aria-invalid=true]{border-color:#d93025;background:#fff6f5}
   </section>
 </main>
 
+<script>
+/* Benefits: stagger in, then spotlight each one in turn. On phones they become a one-line ticker. */
+(function(){
+  var list=document.querySelector(".chips");if(!list)return;
+  var items=[].slice.call(list.children);items.forEach(function(li,i){li.style.setProperty("--i",i)});
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var phone=matchMedia("(max-width: 959px)"),dots=document.createElement("div"),cur=-1,timer=null;
+  dots.className="dots";dots.setAttribute("aria-hidden","true");
+  items.forEach(function(){dots.appendChild(document.createElement("i"))});
+  list.parentNode.insertBefore(dots,list.nextSibling);
+  function mode(){list.classList.toggle("js",phone.matches)}
+  function go(n){
+    var prev=items[cur];
+    if(prev){prev.classList.remove("lit");if(phone.matches){prev.classList.add("out");setTimeout(function(){prev.classList.remove("out")},560)}}
+    cur=n%items.length;items[cur].classList.add("lit");
+    [].forEach.call(dots.children,function(d,i){d.classList.toggle("on",i===cur)});
+  }
+  function start(){stop();timer=setInterval(function(){go(cur+1)},phone.matches?2200:1900)}
+  function stop(){if(timer)clearInterval(timer);timer=null}
+  mode();
+  (phone.addEventListener?phone.addEventListener.bind(phone,"change"):phone.addListener.bind(phone))(function(){
+    items.forEach(function(li){li.classList.remove("lit","out")});cur=-1;mode();go(0);start()});
+  document.addEventListener("visibilitychange",function(){document.hidden?stop():start()});
+  setTimeout(function(){go(0);start()},phone.matches?250:1100);
+})();
+</script>
 <script src="/validate.js"></script>
 <script>
 (function(){
