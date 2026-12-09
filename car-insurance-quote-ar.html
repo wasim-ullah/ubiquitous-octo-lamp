@@ -135,7 +135,7 @@ input[aria-invalid=true]{border-color:#d93025;background:#fff6f5}
 
       <div data-step="2" hidden>
         <p class="q">رقم هاتفك المتحرك</p>
-        <p class="hint">سنرسل لك العروض على هذا الرقم، بدون رسائل مزعجة.</p>
+        <p class="hint">سنرسل لك العروض على هذا الرقم، من دون رسائل مزعجة.</p>
         <div class="field">
           <label for="q-phone">رقم الجوال في الإمارات</label>
           <input id="q-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="050 123 4567" maxlength="20">
@@ -171,7 +171,7 @@ input[aria-invalid=true]{border-color:#d93025;background:#fff6f5}
       </div>
 
       <div class="or">أو</div>
-      <a class="wa" id="wa" href="https://wa.me/971581935845?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AD%D8%B5%D9%88%D9%84%20%D8%B9%D9%84%D9%89%20%D8%B9%D8%B1%D8%B6%20%D8%B3%D8%B9%D8%B1%20%D9%84%D8%AA%D8%A3%D9%85%D9%8A%D9%86%20%D8%B3%D9%8A%D8%A7%D8%B1%D8%AA%D9%8A." target="_blank" rel="noopener">تواصل عبر واتساب</a>
+      <a class="wa" id="wa" href="https://wa.me/971581935845?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AD%D8%B5%D9%88%D9%84%20%D8%B9%D9%84%D9%89%20%D8%B9%D8%B1%D8%B6%20%D8%B3%D8%B9%D8%B1%20%D9%84%D8%AA%D8%A3%D9%85%D9%8A%D9%86%20%D8%B3%D9%8A%D8%A7%D8%B1%D8%AA%D9%8A." target="_blank" rel="noopener">تواصل عبر الواتساب</a>
       <p class="foot">الرقم المجاني <a href="tel:800765429" dir="ltr">800 765 429</a> · <a href="/car-insurance-quote" hreflang="en" lang="en">English</a></p>
     </form>
   </section>
@@ -262,7 +262,7 @@ input[aria-invalid=true]{border-color:#d93025;background:#fff6f5}
         utm_source:p.utm_source,utm_medium:p.utm_medium,utm_campaign:p.utm_campaign,utm_content:p.utm_content,utm_term:p.utm_term})})
     .catch(function(x){clearTimeout(t);if(x&&x.handled)return;
       var msg="مرحباً، أرغب في عرض سعر لتأمين سيارتي.\nالاسم: "+p.name+"\nالجوال: "+p.phone+"\nالبريد: "+p.email+"\nنوع التأمين: "+p.cover;
-      err.innerHTML='تعذّر إرسال طلبك الآن. <a href="https://wa.me/971581935845?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">أرسله عبر واتساب</a> أو اتصل على <a href="tel:800765429" dir="ltr">800 765 429</a>.';
+      err.innerHTML='تعذّر إرسال طلبك الآن. <a href="https://wa.me/971581935845?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">أرسله عبر الواتساب</a> أو اتصل على <a href="tel:800765429" dir="ltr">800 765 429</a>.';
       err.hidden=false;btn.disabled=false;btn.textContent="احصل على عروضي"})});
   document.getElementById("wa").addEventListener("click",function(){window.dataLayer.push({event:"whatsapp_click",form:"quick_quote_ar"})});
 })();
