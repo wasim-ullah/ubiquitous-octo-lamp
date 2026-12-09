@@ -159,7 +159,7 @@ input[aria-invalid=true]{border-color:#d93025;background:#fff6f5}
           <div class="err" id="err-email" hidden></div>
         </div>
         <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button type="submit" class="go" id="q-submit">احصل على عروضي</button>
+        <button type="submit" class="go" id="q-submit">احصل على عروض التأمين</button>
         <button type="button" class="back" data-back="2">→ رجوع</button>
         <div class="err" id="form-error" hidden></div>
       </div>
@@ -167,7 +167,7 @@ input[aria-invalid=true]{border-color:#d93025;background:#fff6f5}
       <div class="done" id="form-done" hidden>
         <div class="tick">✓</div>
         <p class="q">شكراً، تم استلام طلبك</p>
-        <p class="hint">سيتواصل معك أحد مستشارينا قريباً بأفضل العروض.</p>
+        <p class="hint">سيتواصل معك أحد مستشارينا قريبًا لتقديم أفضل العروض.</p>
       </div>
 
       <div class="or">أو</div>
@@ -254,7 +254,7 @@ input[aria-invalid=true]{border-color:#d93025;background:#fff6f5}
     var ctrl="AbortController" in window?new AbortController():null,t=setTimeout(function(){if(ctrl)ctrl.abort()},20000);
     fetch("/api/lead",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(p),signal:ctrl?ctrl.signal:undefined})
     .then(function(r){clearTimeout(t);
-      if(r.status===400)return r.json().then(function(j){var k=j&&j.field;if(k&&inputs[k]){setErr(k,{ok:false,msg:"يرجى التحقق من هذا الحقل."});if(k==="phone")show(2)}btn.disabled=false;btn.textContent="احصل على عروضي";throw{handled:true}});
+      if(r.status===400)return r.json().then(function(j){var k=j&&j.field;if(k&&inputs[k]){setErr(k,{ok:false,msg:"يرجى التحقق من هذا الحقل."});if(k==="phone")show(2)}btn.disabled=false;btn.textContent="احصل على عروض التأمين";throw{handled:true}});
       if(!r.ok)throw new Error(r.status);return r.json()})
     .then(function(){form.querySelectorAll("[data-step]").forEach(function(s){s.hidden=true});
       document.getElementById("form-done").hidden=false;bars.forEach(function(b){b.classList.add("on")});
@@ -263,7 +263,7 @@ input[aria-invalid=true]{border-color:#d93025;background:#fff6f5}
     .catch(function(x){clearTimeout(t);if(x&&x.handled)return;
       var msg="مرحباً، أرغب في عرض سعر لتأمين سيارتي.\nالاسم: "+p.name+"\nالجوال: "+p.phone+"\nالبريد: "+p.email+"\nنوع التأمين: "+p.cover;
       err.innerHTML='تعذّر إرسال طلبك الآن. <a href="https://wa.me/971581935845?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">أرسله عبر الواتساب</a> أو اتصل على <a href="tel:800765429" dir="ltr">800 765 429</a>.';
-      err.hidden=false;btn.disabled=false;btn.textContent="احصل على عروضي"})});
+      err.hidden=false;btn.disabled=false;btn.textContent="احصل على عروض التأمين"})});
   document.getElementById("wa").addEventListener("click",function(){window.dataLayer.push({event:"whatsapp_click",form:"quick_quote_ar"})});
 })();
 </script>
