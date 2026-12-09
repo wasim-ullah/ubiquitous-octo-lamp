@@ -203,10 +203,15 @@ input[aria-invalid=true]{border-color:#d93025;background:#fff6f5}
 <script src="/validate.js"></script>
 <script>
 (function(){
-  var DEF={utm_source:"facebook",utm_medium:"paid",utm_campaign:"ca_quick_081226_en",utm_content:"quick_en",utm_term:"quick"};
+  /* UTMs: each ad passes its own (Facebook, Google and Bing use different values). If the link carries any utm_
+     values we use exactly those. Only when there are none do we fall back, guessing the channel from its click ID. */
   var q=new URLSearchParams(location.search),key="bai_utm:"+location.pathname,saved={};
   try{saved=JSON.parse(sessionStorage.getItem(key)||"{}")}catch(e){}
-  var UTM={};Object.keys(DEF).forEach(function(k){UTM[k]=(q.get(k)||saved[k]||DEF[k]).slice(0,120)});
+  var KEYS=["utm_source","utm_medium","utm_campaign","utm_content","utm_term"];
+  var src=(q.get("gclid")||q.get("gbraid")||q.get("wbraid"))?"google":q.get("msclkid")?"bing":"facebook";
+  var DEF={utm_source:src,utm_medium:"paid",utm_campaign:"ca_quick_081226_en",utm_content:"quick_en",utm_term:"quick"};
+  var fromUrl=KEYS.some(function(k){return q.get(k)}),fromSaved=KEYS.some(function(k){return saved[k]});
+  var UTM={};KEYS.forEach(function(k){var v=fromUrl?q.get(k):fromSaved?saved[k]:DEF[k];UTM[k]=(v||"").slice(0,120)});
   try{sessionStorage.setItem(key,JSON.stringify(UTM))}catch(e){}
 
   var V=window.BAIValidate,form=document.getElementById("qf"),cover="Comprehensive";

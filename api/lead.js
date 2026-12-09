@@ -161,7 +161,11 @@ module.exports = async (req, res) => {
     cover: COVERS.includes(b.cover) ? b.cover : (product === "luxury" ? "Agency comprehensive" : "Comprehensive"),
     page: clip(b.page, 400),
   };
-  for (const k of Object.keys(UTM_DEFAULTS)) lead[k] = utmClean(b[k]) || PRODUCT_UTMS[product][k];
+  // Use the UTMs the ad sent (Facebook, Google and Bing each use their own values). Only fill in the
+  // product defaults when the lead arrived with no UTMs at all, so one channel's values never mix into another's.
+  const UTM_KEYS = Object.keys(UTM_DEFAULTS);
+  const hasUtm = UTM_KEYS.some((k) => utmClean(b[k]));
+  for (const k of UTM_KEYS) lead[k] = hasUtm ? utmClean(b[k]) : PRODUCT_UTMS[product][k];
 
   const skye = await sendToSkye(lead);
   const mail = await sendEmail(lead, skye);
