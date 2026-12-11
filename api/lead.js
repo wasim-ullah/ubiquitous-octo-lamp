@@ -166,6 +166,15 @@ module.exports = async (req, res) => {
   const UTM_KEYS = Object.keys(UTM_DEFAULTS);
   const hasUtm = UTM_KEYS.some((k) => utmClean(b[k]));
   for (const k of UTM_KEYS) lead[k] = hasUtm ? utmClean(b[k]) : PRODUCT_UTMS[product][k];
+  // Skye rejects a lead (422) when any UTM field is empty. Google and Bing ads don't set utm_term, so fill gaps
+  // from the same ad's own values (never another channel's): term and content fall back to the campaign name.
+  if (hasUtm) {
+    if (!lead.utm_medium) lead.utm_medium = "paid";
+    if (!lead.utm_campaign) lead.utm_campaign = lead.utm_source || "unknown";
+    if (!lead.utm_content) lead.utm_content = lead.utm_campaign;
+    if (!lead.utm_term) lead.utm_term = lead.utm_campaign;
+    if (!lead.utm_source) lead.utm_source = "unknown";
+  }
 
   const skye = await sendToSkye(lead);
   const mail = await sendEmail(lead, skye);
