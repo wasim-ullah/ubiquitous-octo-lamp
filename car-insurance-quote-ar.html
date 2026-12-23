@@ -99,6 +99,7 @@ input[aria-invalid=true]{border-color:#d93025;background:#fff6f5}
 [hidden]{display:none!important}
 .hp{position:absolute;left:-9999px}
 </style>
+<script src="/tiktok.js" defer></script>
 </head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KNGVK3FF" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -211,7 +212,7 @@ input[aria-invalid=true]{border-color:#d93025;background:#fff6f5}
   var q=new URLSearchParams(location.search),key="bai_utm:"+location.pathname,saved={};
   try{saved=JSON.parse(sessionStorage.getItem(key)||"{}")}catch(e){}
   var KEYS=["utm_source","utm_medium","utm_campaign","utm_content","utm_term"];
-  var src=(q.get("gclid")||q.get("gbraid")||q.get("wbraid"))?"google":q.get("msclkid")?"bing":"facebook";
+  var src=(q.get("gclid")||q.get("gbraid")||q.get("wbraid"))?"google":q.get("msclkid")?"bing":q.get("ttclid")?"tiktok":"facebook";
   var DEF={utm_source:src,utm_medium:"paid",utm_campaign:"ca_quick_091226_ar",utm_content:"quick_ar",utm_term:"quick"};
   var fromUrl=KEYS.some(function(k){return q.get(k)}),fromSaved=KEYS.some(function(k){return saved[k]});
   var UTM={};KEYS.forEach(function(k){var v=fromUrl?q.get(k):fromSaved?saved[k]:DEF[k];UTM[k]=(v||"").slice(0,120)});
