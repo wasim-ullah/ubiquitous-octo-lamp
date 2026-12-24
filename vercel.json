@@ -17,6 +17,14 @@
     {
       "source": "/car-insurance",
       "destination": "/"
+    },
+    {
+      "source": "/tools",
+      "destination": "https://bai-tools.vercel.app/tools"
+    },
+    {
+      "source": "/tools/(.*)",
+      "destination": "https://bai-tools.vercel.app/tools/$1"
     }
   ],
   "headers": [
